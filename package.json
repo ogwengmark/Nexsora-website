@@ -1,0 +1,20 @@
+{
+  "name": "nexsora-website",
+  "version": "1.0.0",
+  "description": "A modern personal website featuring a chatbot, blog, and dark/light mode.",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest --verbose",
+    "test:coverage": "jest --coverage"
+  },
+  "jest": {
+    "testEnvironment": "jsdom"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "jest": "^30.4.2",
+    "jest-environment-jsdom": "^30.4.1"
+  }
+}
