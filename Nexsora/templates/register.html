@@ -315,9 +315,41 @@
       <label for="phone">Phone Number</label>
       <input type="tel" id="phone" name="phone" placeholder="e.g. +1234567890" required />
 
+      <p id="errorMsg" style="color: #ff4d4d; font-size: 0.9rem; margin-top: 0.5rem; text-align: center;"></p>
       <button type="submit">Register</button>
     </form>
   </div>
 
+  <script>
+    const registerForm = document.querySelector('form');
+    const errorMsg = document.getElementById('errorMsg');
+
+    registerForm.addEventListener('submit', e => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+
+      const countryCode = document.getElementById('country').value;
+      const phone = document.getElementById('phone').value.trim();
+
+      if (!countryCode) {
+        errorMsg.textContent = 'Please select your country.';
+        return;
+      }
+
+      if (!phone) {
+        errorMsg.textContent = 'Please enter your phone number.';
+        return;
+      }
+
+      try {
+        sessionStorage.setItem('fullPhoneNumber', countryCode + phone);
+      } catch (err) {
+        errorMsg.textContent = 'Could not save phone number. Storage may be full.';
+        return;
+      }
+
+      window.location.href = 'verify-code.html';
+    });
+  </script>
 </body>
 </html>

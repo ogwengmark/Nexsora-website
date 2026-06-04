@@ -78,6 +78,10 @@
           preview.src = e.target.result;
           preview.style.display = 'block';
         };
+        reader.onerror = () => {
+          message.style.color = '#ff6b6b';
+          message.textContent = 'Failed to read the selected file. Please try again.';
+        };
         reader.readAsDataURL(file);
       } else {
         preview.src = '';
@@ -104,6 +108,10 @@
           message.style.color = '#ff6b6b';
           message.textContent = 'Error saving logo: ' + err.message;
         }
+      };
+      reader.onerror = () => {
+        message.style.color = '#ff6b6b';
+        message.textContent = 'Failed to read the selected file. Please try a different image.';
       };
       reader.readAsDataURL(file);
     });

@@ -168,7 +168,19 @@
         return;
       }
 
-      const users = JSON.parse(usersJSON);
+      let users;
+      try {
+        users = JSON.parse(usersJSON);
+      } catch (parseErr) {
+        showError('User data is corrupted. Please clear your browser data and sign up again.');
+        return;
+      }
+
+      if (!Array.isArray(users)) {
+        showError('User data is corrupted. Please clear your browser data and sign up again.');
+        return;
+      }
+
       const user = users.find(u => u.email === email && u.password === password);
 
       if(!user) {

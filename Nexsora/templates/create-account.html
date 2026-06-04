@@ -138,7 +138,12 @@
       e.preventDefault();
       // Save country and phone in sessionStorage
       const fullPhone = `${countrySelect.value} - ${phoneInput.value.trim()}`;
-      sessionStorage.setItem('fullPhoneNumber', fullPhone);
+      try {
+        sessionStorage.setItem('fullPhoneNumber', fullPhone);
+      } catch (err) {
+        alert('Could not save phone number. Storage may be full.');
+        return;
+      }
       window.location.href = 'verify-code.html';
     });
   </script>

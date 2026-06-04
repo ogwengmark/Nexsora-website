@@ -107,7 +107,12 @@
     }
 
     // Save phone number + country code to sessionStorage for next page
-    sessionStorage.setItem('fullPhoneNumber', countryCode + phone);
+    try {
+      sessionStorage.setItem('fullPhoneNumber', countryCode + phone);
+    } catch (e) {
+      errorMsg.textContent = 'Could not save phone number. Storage may be full.';
+      return;
+    }
 
     // Navigate to verification page
     window.location.href = 'verify-code.html';
