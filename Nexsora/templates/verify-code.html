@@ -149,7 +149,9 @@
     sessionStorage.setItem('verificationCode', generatedCode.toString());
 
     const fullPhone = sessionStorage.getItem('fullPhoneNumber') || '[Unknown Number]';
-    alert(`Verification code sent to ${fullPhone} (simulated): ${generatedCode}`);
+    console.log('[DEV] Verification code generated for', fullPhone);
+    msg.textContent = 'A verification code has been sent to ' + fullPhone + '.';
+    msg.className = 'message';
   }
 
   resendEl.addEventListener('click', () => {

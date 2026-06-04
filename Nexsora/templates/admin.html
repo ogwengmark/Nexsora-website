@@ -64,15 +64,46 @@
   <div class="message" id="message"></div>
 
   <script>
+    (function() {
+      const loggedInUser = JSON.parse(localStorage.getItem('nexsoraLoggedInUser') || 'null');
+      if (!loggedInUser || loggedInUser.role !== 'admin') {
+        alert('Access denied. Admin privileges required.');
+        window.location.href = 'login.html';
+        return;
+      }
+    })();
+
+    const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
+    const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
+
     const logoInput = document.getElementById('logoInput');
     const preview = document.getElementById('preview');
     const message = document.getElementById('message');
     const logoForm = document.getElementById('logoForm');
 
-    // Show preview when image is selected
+    function validateFile(file) {
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        return 'Invalid file type. Only PNG, JPG, SVG, and WebP are allowed.';
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        return 'File is too large. Maximum size is 2 MB.';
+      }
+      return null;
+    }
+
     logoInput.addEventListener('change', () => {
       const file = logoInput.files[0];
+      message.textContent = '';
       if (file) {
+        const error = validateFile(file);
+        if (error) {
+          message.style.color = '#ff6b6b';
+          message.textContent = error;
+          logoInput.value = '';
+          preview.src = '';
+          preview.style.display = 'none';
+          return;
+        }
         const reader = new FileReader();
         reader.onload = e => {
           preview.src = e.target.result;
@@ -83,15 +114,19 @@
         preview.src = '';
         preview.style.display = 'none';
       }
-      message.textContent = '';
     });
 
-    // Save base64 logo to localStorage on submit
     logoForm.addEventListener('submit', e => {
       e.preventDefault();
       const file = logoInput.files[0];
       if (!file) {
         message.textContent = 'Please select an image first.';
+        return;
+      }
+      const error = validateFile(file);
+      if (error) {
+        message.style.color = '#ff6b6b';
+        message.textContent = error;
         return;
       }
       const reader = new FileReader();
@@ -108,7 +143,6 @@
       reader.readAsDataURL(file);
     });
 
-    // On page load, show current logo preview if saved
     window.addEventListener('DOMContentLoaded', () => {
       const savedLogo = localStorage.getItem('nexsoraLogo');
       if (savedLogo) {
