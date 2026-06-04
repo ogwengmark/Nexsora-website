@@ -138,10 +138,17 @@
   </form>
 
   <script>
+    async function hashPassword(password) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
     const form = document.getElementById('login-form');
     const errorDiv = document.getElementById('error');
 
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorDiv.style.display = 'none';
       errorDiv.textContent = '';
@@ -149,19 +156,6 @@
       const email = form.email.value.trim().toLowerCase();
       const password = form.password.value;
 
-      // Hardcoded admin login
-      if(email === 'nexsora@admin' && password === 'admin') {
-        const adminUser = {
-          name: 'Nexsora Admin',
-          email: 'nexsora@admin',
-          role: 'admin'
-        };
-        localStorage.setItem('nexsoraLoggedInUser', JSON.stringify(adminUser));
-        window.location.href = 'admin.html';
-        return;
-      }
-
-      // Normal user login: check localStorage users
       const usersJSON = localStorage.getItem('nexsoraUsers');
       if(!usersJSON) {
         showError('No users found. Please sign up first.');
@@ -169,14 +163,14 @@
       }
 
       const users = JSON.parse(usersJSON);
-      const user = users.find(u => u.email === email && u.password === password);
+      const hashedPassword = await hashPassword(password);
+      const user = users.find(u => u.email === email && u.password === hashedPassword);
 
       if(!user) {
         showError('Invalid email or password.');
         return;
       }
 
-      // Save logged in user (without password)
       const { password: pwd, ...userSafe } = user;
       localStorage.setItem('nexsoraLoggedInUser', JSON.stringify(userSafe));
 

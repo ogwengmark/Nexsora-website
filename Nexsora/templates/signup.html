@@ -96,18 +96,25 @@
   <label for="password">Password</label>
   <input type="password" id="password" name="password" required autocomplete="new-password" minlength="6" />
 
-  <label for="role">Select Role</label>
-  <select id="role" name="role" required>
-    <option value="user" selected>User</option>
-    <option value="admin">Admin</option>
-  </select>
-
   <input type="submit" value="Sign Up" />
   <div id="message" class="message" role="alert" tabindex="0"></div>
   <a href="login.html">Already have an account? Login here</a>
 </form>
 
 <script>
+  async function hashPassword(password) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function sanitize(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
   const form = document.getElementById('signup-form');
   const messageEl = document.getElementById('message');
 
@@ -118,15 +125,14 @@
     localStorage.setItem('nexsoraUsers', JSON.stringify(users));
   }
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const name = form.name.value.trim();
+    const name = sanitize(form.name.value.trim());
     const email = form.email.value.trim().toLowerCase();
     const password = form.password.value;
-    const role = form.role.value;
 
-    if (!name || !email || !password || !role) {
+    if (!name || !email || !password) {
       messageEl.textContent = 'Please fill in all fields.';
       messageEl.className = 'message error';
       messageEl.focus();
@@ -135,7 +141,6 @@
 
     const users = getUsers();
 
-    // Check if email already exists
     if(users.some(u => u.email === email)) {
       messageEl.textContent = 'Email is already registered. Please login or use another email.';
       messageEl.className = 'message error';
@@ -143,8 +148,8 @@
       return;
     }
 
-    // Save user (NOTE: Password is stored in plain text here for demo only — DO NOT DO THIS IN PRODUCTION)
-    users.push({ name, email, password, role });
+    const hashedPassword = await hashPassword(password);
+    users.push({ name, email, password: hashedPassword, role: 'user' });
     saveUsers(users);
 
     messageEl.textContent = 'Signup successful! Redirecting to login...';
