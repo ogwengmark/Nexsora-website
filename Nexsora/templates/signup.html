@@ -112,10 +112,22 @@
   const messageEl = document.getElementById('message');
 
   function getUsers() {
-    return JSON.parse(localStorage.getItem('nexsoraUsers') || '[]');
+    try {
+      const data = JSON.parse(localStorage.getItem('nexsoraUsers') || '[]');
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
   }
   function saveUsers(users) {
-    localStorage.setItem('nexsoraUsers', JSON.stringify(users));
+    try {
+      localStorage.setItem('nexsoraUsers', JSON.stringify(users));
+    } catch (e) {
+      messageEl.textContent = 'Could not save account. Storage may be full.';
+      messageEl.className = 'message error';
+      messageEl.focus();
+      throw e;
+    }
   }
 
   form.addEventListener('submit', (e) => {
@@ -145,7 +157,11 @@
 
     // Save user (NOTE: Password is stored in plain text here for demo only — DO NOT DO THIS IN PRODUCTION)
     users.push({ name, email, password, role });
-    saveUsers(users);
+    try {
+      saveUsers(users);
+    } catch (e) {
+      return;
+    }
 
     messageEl.textContent = 'Signup successful! Redirecting to login...';
     messageEl.className = 'message success';

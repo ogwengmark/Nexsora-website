@@ -146,7 +146,13 @@
 
   function sendCode() {
     const generatedCode = Math.floor(100000 + Math.random() * 900000);
-    sessionStorage.setItem('verificationCode', generatedCode.toString());
+    try {
+      sessionStorage.setItem('verificationCode', generatedCode.toString());
+    } catch (e) {
+      msg.textContent = 'Could not store verification code. Storage may be full.';
+      msg.className = 'message error';
+      return;
+    }
 
     const fullPhone = sessionStorage.getItem('fullPhoneNumber') || '[Unknown Number]';
     alert(`Verification code sent to ${fullPhone} (simulated): ${generatedCode}`);
